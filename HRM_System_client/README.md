@@ -1,73 +1,92 @@
-# React + TypeScript + Vite
+# HRM System Client
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A comprehensive Human Resource Management (HRM) system with integrated KPI and OKR tracking capabilities. Built with React, TypeScript, and Tailwind CSS.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+### Core HRM Modules
+- **Dashboard**: Overview of key metrics and analytics
+- **Employee Management**: Full CRUD operations for employee records
+- **Department Management**: Organize employees by departments
+- **Attendance Tracking**: Track employee attendance and hours
+- **Leave Management**: Handle leave requests and approvals
+- **Payroll Management**: Manage employee compensation
 
-## React Compiler
+### Performance Tracking
+- **KPI Tracking**: Monitor Key Performance Indicators
+- **OKR Management**: Objectives and Key Results tracking
+- **Workflow Management**: Business process workflows
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### Technical Features
+- Modern UI with blue/red gradient theme
+- Responsive design with collapsible sidebar
+- Data visualization with Recharts
+- Form validation with React Hook Form
+- Mock API implementation
+- TypeScript type safety
 
-## Expanding the ESLint configuration
+## Getting Started
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+### Prerequisites
+- Node.js (v16 or higher)
+- npm or yarn
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+### Installation
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+1. Clone the repository
+2. Install dependencies:
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+3. Start the development server:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm run dev
 ```
+
+The application will be available at `http://localhost:5175`.
+
+## Project Structure
+
+```
+src/
+├── app/                    # Application routing and main providers
+├── components/             # Reusable UI components
+├── modules/                # Feature modules
+│   ├── dashboard/          # Dashboard module
+│   ├── employees/          # Employee management
+│   ├── departments/        # Department management
+│   ├── attendance/         # Attendance tracking
+│   ├── leave/              # Leave management
+│   ├── payroll/            # Payroll management
+│   ├── kpi/                # KPI tracking
+│   ├── okr/                # OKR management
+│   └── workflow/           # Workflow management
+├── services/               # API clients and services
+├── types/                  # Type definitions
+└── utils/                  # Utility functions
+```
+
+## Technologies Used
+
+- React 18
+- TypeScript
+- Tailwind CSS
+- React Router v6
+- Recharts
+- React Hook Form
+- Vite (bundler)
+
+## Mock Data Initialization
+
+The application uses mock data initialized in [src/utils/mockDataInitializer.ts](file://d:\HRM_System_app\HRM_System_client\src\utils\mockDataInitializer.ts) for demonstration purposes. In a production environment, this would connect to a real backend API.
+
+## Contributing
+
+Feel free to submit issues and enhancement requests.
+
+## License
+
+This project is licensed under the MIT License.

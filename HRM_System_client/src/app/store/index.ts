@@ -10,14 +10,16 @@ interface User {
 interface AuthState {
   user: User | null;
   isAuthenticated: boolean;
+  isChecking: boolean;
   login: (username: string, password: string) => Promise<boolean>;
   logout: () => void;
-  checkAuthStatus: () => void;
+  checkAuthStatus: () => Promise<void>;
 }
 
 const useAuthStore = create<AuthState>((set) => ({
   user: null,
   isAuthenticated: false,
+  isChecking: true,
   login: async (username: string, password: string) => {
     // Simulate API call with timeout
     await new Promise(resolve => setTimeout(resolve, 500));
@@ -32,21 +34,30 @@ const useAuthStore = create<AuthState>((set) => ({
       };
       
       localStorage.setItem('user', JSON.stringify(user));
-      set({ user, isAuthenticated: true });
+      set({ user, isAuthenticated: true, isChecking: false });
       return true;
-    }
+    } 
     
+    set({ isChecking: false });
     return false;
   },
   logout: () => {
     localStorage.removeItem('user');
-    set({ user: null, isAuthenticated: false });
+    set({ user: null, isAuthenticated: false, isChecking: false });
   },
-  checkAuthStatus: () => {
+  checkAuthStatus: async () => {
+    set({ isChecking: true });
     const storedUser = localStorage.getItem('user');
     if (storedUser) {
-      const user = JSON.parse(storedUser);
-      set({ user, isAuthenticated: true });
+      try {
+        const user = JSON.parse(storedUser);
+        set({ user, isAuthenticated: true, isChecking: false });
+      } catch {
+        localStorage.removeItem('user');
+        set({ user: null, isAuthenticated: false, isChecking: false });
+      }
+    } else {
+      set({ user: null, isAuthenticated: false, isChecking: false });
     }
   }
 }));

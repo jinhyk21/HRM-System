@@ -1,141 +1,132 @@
-// Simulate API delays
-const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-// Generic function to get all items
-export const getAll = async <T>(key: string): Promise<T[]> => {
-  await delay(300); // Simulate network delay
+const getStoredData = (key: string): any[] => {
   const data = localStorage.getItem(key);
   return data ? JSON.parse(data) : [];
 };
 
-// Generic function to get item by ID
-export const getById = async <T>(key: string, id: string): Promise<T | undefined> => {
-  await delay(300); // Simulate network delay
-  const items: T[] = await getAll(key);
-  return items.find(item => 
-    typeof item === 'object' && item !== null && (item as any).id === id
-  );
+const setStoredData = (key: string, data: any[]) => {
+  localStorage.setItem(key, JSON.stringify(data));
 };
 
-// Generic function to create an item
-export const create = async <T>(key: string, newItem: Omit<T, 'id'> & { id?: string }): Promise<T> => {
-  await delay(500); // Simulate network delay
-  const items: T[] = await getAll(key);
-  
-  const itemWithId = {
-    ...newItem,
-    id: newItem.id || Date.now().toString()
-  } as T;
-  
-  items.push(itemWithId);
-  localStorage.setItem(key, JSON.stringify(items));
-  
-  return itemWithId;
+const getNextId = (collection: string) => {
+  const items = getStoredData(collection);
+  if (!items || items.length === 0) return 1;
+  return Math.max(...items.map((item: any) => parseInt(item.id.split('-')[1] || '0'))) + 1;
 };
 
-// Generic function to update an item
-export const update = async <T>(key: string, id: string, updatedItem: Partial<T>): Promise<T | null> => {
-  await delay(500); // Simulate network delay
-  const items: T[] = await getAll(key);
-  
-  const index = items.findIndex(item => 
-    typeof item === 'object' && item !== null && (item as any).id === id
-  );
-  
-  if (index === -1) return null;
-  
-  const updatedObject = { ...items[index], ...updatedItem } as T;
-  items[index] = updatedObject;
-  localStorage.setItem(key, JSON.stringify(items));
-  
-  return updatedObject;
+const getAll = (collection: string) => Promise.resolve(getStoredData(collection));
+
+const getById = (collection: string, id: string) => {
+  const items = getStoredData(collection);
+  const item = items.find((i: any) => i.id === id);
+  return Promise.resolve(item || null);
 };
 
-// Generic function to delete an item
-export const remove = async <T>(key: string, id: string): Promise<boolean> => {
-  await delay(500); // Simulate network delay
-  const items: T[] = await getAll(key);
-  
-  const filteredItems = items.filter(item => 
-    typeof item === 'object' && item !== null && (item as any).id !== id
-  );
-  
-  if (items.length === filteredItems.length) return false;
-  
-  localStorage.setItem(key, JSON.stringify(filteredItems));
-  return true;
+const create = (collection: string, data: any) => {
+  const items = getStoredData(collection);
+  const newItem = {
+    ...data,
+    id: collection.slice(0, -1) + '-' + getNextId(collection),
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString()
+  };
+  items.push(newItem);
+  setStoredData(collection, items);
+  return Promise.resolve(newItem);
 };
 
-// Specific API functions for different entities
+const update = (collection: string, id: string, data: any) => {
+  const items = getStoredData(collection);
+  const index = items.findIndex((item: any) => item.id === id);
+  if (index === -1) return Promise.resolve(null);
+  items[index] = { ...items[index], ...data, updatedAt: new Date().toISOString() };
+  setStoredData(collection, items);
+  return Promise.resolve(items[index]);
+};
 
-// Users API
+const deleteById = (collection: string, id: string) => {
+  const items = getStoredData(collection);
+  const len = items.length;
+  const filtered = items.filter((item: any) => item.id !== id);
+  setStoredData(collection, filtered);
+  return Promise.resolve(len > filtered.length);
+};
+
 export const userApi = {
   getAll: () => getAll('users'),
   getById: (id: string) => getById('users', id),
-  create: (user: Omit<User, 'id'>) => create('users', user),
-  update: (id: string, updates: Partial<User>) => update('users', id, updates),
-  delete: (id: string) => remove('users', id)
+  create: (data: any) => create('users', data),
+  update: (id: string, data: any) => update('users', id, data),
+  delete: (id: string) => deleteById('users', id)
 };
 
-// Employees API
 export const employeeApi = {
   getAll: () => getAll('employees'),
   getById: (id: string) => getById('employees', id),
-  create: (employee: Omit<Employee, 'id'>) => create('employees', employee),
-  update: (id: string, updates: Partial<Employee>) => update('employees', id, updates),
-  delete: (id: string) => remove('employees', id)
+  create: (data: any) => create('employees', data),
+  update: (id: string, data: any) => update('employees', id, data),
+  delete: (id: string) => deleteById('employees', id)
 };
 
-// Departments API
 export const departmentApi = {
   getAll: () => getAll('departments'),
   getById: (id: string) => getById('departments', id),
-  create: (department: Omit<Department, 'id'>) => create('departments', department),
-  update: (id: string, updates: Partial<Department>) => update('departments', id, updates),
-  delete: (id: string) => remove('departments', id)
+  create: (data: any) => create('departments', data),
+  update: (id: string, data: any) => update('departments', id, data),
+  delete: (id: string) => deleteById('departments', id)
 };
 
-// Attendance logs API
 export const attendanceApi = {
-  getAll: () => getAll('attendance_logs'),
-  getById: (id: string) => getById('attendance_logs', id),
-  create: (log: Omit<AttendanceLog, 'id'>) => create('attendance_logs', log),
-  update: (id: string, updates: Partial<AttendanceLog>) => update('attendance_logs', id, updates),
-  delete: (id: string) => remove('attendance_logs', id)
+  getAll: () => getAll('attendanceLogs'),
+  getById: (id: string) => getById('attendanceLogs', id),
+  create: (data: any) => create('attendanceLogs', data),
+  update: (id: string, data: any) => update('attendanceLogs', id, data),
+  delete: (id: string) => deleteById('attendanceLogs', id)
 };
 
-// Leave requests API
 export const leaveApi = {
-  getAll: () => getAll('leave_requests'),
-  getById: (id: string) => getById('leave_requests', id),
-  create: (request: Omit<LeaveRequest, 'id'>) => create('leave_requests', request),
-  update: (id: string, updates: Partial<LeaveRequest>) => update('leave_requests', id, updates),
-  delete: (id: string) => remove('leave_requests', id)
+  getAll: () => getAll('leaveRequests'),
+  getById: (id: string) => getById('leaveRequests', id),
+  create: (data: any) => create('leaveRequests', data),
+  update: (id: string, data: any) => update('leaveRequests', id, data),
+  delete: (id: string) => deleteById('leaveRequests', id)
 };
 
-// Payroll API
 export const payrollApi = {
-  getAll: () => getAll('payroll'),
-  getById: (id: string) => getById('payroll', id),
-  create: (payroll: Omit<Payroll, 'id'>) => create('payroll', payroll),
-  update: (id: string, updates: Partial<Payroll>) => update('payroll', id, updates),
-  delete: (id: string) => remove('payroll', id)
+  getAll: () => getAll('payrolls'),
+  getById: (id: string) => getById('payrolls', id),
+  create: (data: any) => create('payrolls', data),
+  update: (id: string, data: any) => update('payrolls', id, data),
+  delete: (id: string) => deleteById('payrolls', id)
 };
 
-// KPI API
 export const kpiApi = {
-  getAll: () => getAll('kpi'),
-  getById: (id: string) => getById('kpi', id),
-  create: (kpi: Omit<Kpi, 'id'>) => create('kpi', kpi),
-  update: (id: string, updates: Partial<Kpi>) => update('kpi', id, updates),
-  delete: (id: string) => remove('kpi', id)
+  getAll: () => getAll('kpis'),
+  getById: (id: string) => getById('kpis', id),
+  create: (data: any) => create('kpis', data),
+  update: (id: string, data: any) => update('kpis', id, data),
+  delete: (id: string) => deleteById('kpis', id)
 };
 
-// OKR API
 export const okrApi = {
-  getAll: () => getAll('okr'),
-  getById: (id: string) => getById('okr', id),
-  create: (okr: Omit<Okr, 'id'>) => create('okr', okr),
-  update: (id: string, updates: Partial<Okr>) => update('okr', id, updates),
-  delete: (id: string) => remove('okr', id)
+  getAll: () => getAll('okrs'),
+  getById: (id: string) => getById('okrs', id),
+  create: (data: any) => create('okrs', data),
+  update: (id: string, data: any) => update('okrs', id, data),
+  delete: (id: string) => deleteById('okrs', id)
+};
+
+export const leaveTypeApi = {
+  getAll: () => getAll('leaveTypes'),
+  getById: (id: string) => getById('leaveTypes', id),
+  create: (data: any) => create('leaveTypes', data),
+  update: (id: string, data: any) => update('leaveTypes', id, data),
+  delete: (id: string) => deleteById('leaveTypes', id)
+};
+
+export const workflowApi = {
+  getAll: () => getAll('workflows'),
+  getById: (id: string) => getById('workflows', id),
+  create: (data: any) => create('workflows', data),
+  update: (id: string, data: any) => update('workflows', id, data),
+  delete: (id: string) => deleteById('workflows', id)
 };

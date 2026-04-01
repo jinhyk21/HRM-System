@@ -1,0 +1,363 @@
+// Mock data initialization - aligned with database schema
+import type { Employee, Department, AttendanceLog, LeaveRequest, LeaveType, Payroll, PayrollCycle, Kpi, Okr, Workflow, Position, Shift } from '../types';
+
+export const initializeMockData = () => {
+  // Check if data already exists
+  if (localStorage.getItem('employees')) {
+    return;
+  }
+
+  const tenantId = 'tenant-1';
+
+  // Departments - matching database schema
+  const departmentsData: Department[] = [
+    {
+      id: 'dept-1',
+      tenantId,
+      name: 'Engineering',
+      parentId: undefined,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    },
+    {
+      id: 'dept-2',
+      tenantId,
+      name: 'Marketing',
+      parentId: undefined,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    },
+    {
+      id: 'dept-3',
+      tenantId,
+      name: 'Human Resources',
+      parentId: undefined,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    },
+    {
+      id: 'dept-4',
+      tenantId,
+      name: 'Finance',
+      parentId: undefined,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    },
+  ];
+
+  // Positions - matching database schema
+  const positionsData: Position[] = [
+    { id: 'pos-1', tenantId, name: 'Software Engineer', level: 3, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+    { id: 'pos-2', tenantId, name: 'Marketing Manager', level: 4, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+    { id: 'pos-3', tenantId, name: 'HR Specialist', level: 2, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+    { id: 'pos-4', tenantId, name: 'Financial Analyst', level: 3, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+    { id: 'pos-5', tenantId, name: 'Director', level: 6, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+  ];
+
+  // Shifts - matching database schema
+  const shiftsData: Shift[] = [
+    { id: 'shift-1', tenantId, name: 'Morning Shift', startTime: '08:00', endTime: '17:00', breakMinutes: 60, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+    { id: 'shift-2', tenantId, name: 'Afternoon Shift', startTime: '14:00', endTime: '22:00', breakMinutes: 60, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+    { id: 'shift-3', tenantId, name: 'Night Shift', startTime: '22:00', endTime: '06:00', breakMinutes: 30, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+  ];
+
+  // Employees - matching database schema
+  const employeesData: Employee[] = [
+    {
+      id: 'emp-1',
+      tenantId,
+      userId: 'user-1',
+      employeeCode: 'EMP001',
+      fullName: 'John Doe',
+      dob: '1990-01-15',
+      gender: 'male',
+      phone: '+1234567890',
+      email: 'john.doe@example.com',
+      departmentId: 'dept-1',
+      positionId: 'pos-1',
+      hireDate: '2020-01-15',
+      employmentStatus: 'active',
+      profilePicture: '',
+      address: '123 Main St, New York, NY 10001, USA',
+      emergencyContact: {
+        name: 'Jane Doe',
+        relationship: 'Spouse',
+        phone: '+1987654321',
+        email: 'jane.doe@example.com'
+      },
+      bankDetails: {
+        accountNumber: '1234567890',
+        bankName: 'Example Bank',
+        branchCode: '001',
+        accountType: 'savings'
+      },
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    },
+    {
+      id: 'emp-2',
+      tenantId,
+      userId: 'user-2',
+      employeeCode: 'EMP002',
+      fullName: 'Jane Smith',
+      dob: '1992-05-20',
+      gender: 'female',
+      phone: '+1987654321',
+      email: 'jane.smith@example.com',
+      departmentId: 'dept-2',
+      positionId: 'pos-2',
+      hireDate: '2019-03-10',
+      employmentStatus: 'active',
+      profilePicture: '',
+      address: '456 Oak Ave, Los Angeles, CA 90001, USA',
+      emergencyContact: {
+        name: 'John Smith',
+        relationship: 'Spouse',
+        phone: '+1876543210',
+        email: 'john.smith@example.com'
+      },
+      bankDetails: {
+        accountNumber: '0987654321',
+        bankName: 'Example Bank',
+        branchCode: '002',
+        accountType: 'checking'
+      },
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    },
+    {
+      id: 'emp-3',
+      tenantId,
+      userId: 'user-3',
+      employeeCode: 'EMP003',
+      fullName: 'Robert Johnson',
+      dob: '1988-08-15',
+      gender: 'male',
+      phone: '+1555555555',
+      email: 'robert.johnson@example.com',
+      departmentId: 'dept-3',
+      positionId: 'pos-3',
+      hireDate: '2021-02-18',
+      employmentStatus: 'active',
+      profilePicture: '',
+      address: '789 Maple St, Chicago, IL 60601, USA',
+      emergencyContact: {
+        name: 'Emily Johnson',
+        relationship: 'Spouse',
+        phone: '+1444444444',
+        email: 'emily.johnson@example.com'
+      },
+      bankDetails: {
+        accountNumber: '1111111111',
+        bankName: 'Example Bank',
+        branchCode: '003',
+        accountType: 'savings'
+      },
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    },
+    {
+      id: 'emp-4',
+      tenantId,
+      userId: 'user-4',
+      employeeCode: 'EMP004',
+      fullName: 'Sarah Williams',
+      dob: '1992-11-15',
+      gender: 'female',
+      phone: '+1666666666',
+      email: 'sarah.williams@example.com',
+      departmentId: 'dept-4',
+      positionId: 'pos-4',
+      hireDate: '2020-08-05',
+      employmentStatus: 'active',
+      profilePicture: '',
+      address: '321 Pine Ave, San Francisco, CA 94101, USA',
+      emergencyContact: {
+        name: 'David Williams',
+        relationship: 'Spouse',
+        phone: '+1777777777',
+        email: 'david.williams@example.com'
+      },
+      bankDetails: {
+        accountNumber: '2222222222',
+        bankName: 'Example Bank',
+        branchCode: '004',
+        accountType: 'checking'
+      },
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    },
+    {
+      id: 'emp-5',
+      tenantId,
+      userId: 'user-5',
+      employeeCode: 'EMP005',
+      fullName: 'Michael Brown',
+      dob: '1985-03-10',
+      gender: 'male',
+      phone: '+1888888888',
+      email: 'michael.brown@example.com',
+      departmentId: 'dept-1',
+      positionId: 'pos-5',
+      hireDate: '2018-06-01',
+      employmentStatus: 'active',
+      profilePicture: '',
+      address: '555 Tech Blvd, Seattle, WA 98101, USA',
+      emergencyContact: {
+        name: 'Lisa Brown',
+        relationship: 'Spouse',
+        phone: '+1999999999',
+        email: 'lisa.brown@example.com'
+      },
+      bankDetails: {
+        accountNumber: '3333333333',
+        bankName: 'Example Bank',
+        branchCode: '005',
+        accountType: 'savings'
+      },
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    },
+  ];
+
+  // Leave Types - matching database schema
+  const leaveTypesData: LeaveType[] = [
+    { id: 'lt-1', tenantId, name: 'Annual Leave', isPaid: true, maxDays: 12, description: 'Paid annual leave', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+    { id: 'lt-2', tenantId, name: 'Sick Leave', isPaid: true, maxDays: 6, description: 'Paid sick leave', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+    { id: 'lt-3', tenantId, name: 'Personal Leave', isPaid: false, maxDays: 3, description: 'Unpaid personal leave', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+    { id: 'lt-4', tenantId, name: 'Maternity Leave', isPaid: true, maxDays: 90, description: 'Paid maternity leave', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+  ];
+
+  // Attendance Logs - matching database schema
+  const attendanceLogsData: AttendanceLog[] = [
+    { id: 'att-1', employeeId: 'emp-1', checkIn: '2026-04-01T08:30:00', checkOut: '2026-04-01T17:30:00', date: '2026-04-01', status: 'present', notes: '', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+    { id: 'att-2', employeeId: 'emp-2', checkIn: '2026-04-01T09:00:00', checkOut: '2026-04-01T18:00:00', date: '2026-04-01', status: 'present', notes: '', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+    { id: 'att-3', employeeId: 'emp-3', checkIn: '2026-03-31T08:45:00', checkOut: '2026-03-31T17:45:00', date: '2026-03-31', status: 'present', notes: '', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+    { id: 'att-4', employeeId: 'emp-4', checkIn: null, checkOut: null, date: '2026-04-01', status: 'absent', notes: 'No show', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+  ];
+
+  // Leave Requests - matching database schema
+  const leaveRequestsData: LeaveRequest[] = [
+    { id: 'leave-1', employeeId: 'emp-1', leaveTypeId: 'lt-1', startDate: '2026-04-15', endDate: '2026-04-17', totalDays: 3, reason: 'Family vacation', status: 'pending', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+    { id: 'leave-2', employeeId: 'emp-2', leaveTypeId: 'lt-2', startDate: '2026-03-25', endDate: '2026-03-26', totalDays: 2, reason: 'Doctor appointment', status: 'approved', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+    { id: 'leave-3', employeeId: 'emp-3', leaveTypeId: 'lt-3', startDate: '2026-04-20', endDate: '2026-04-20', totalDays: 1, reason: 'Personal matter', status: 'draft', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+  ];
+
+  // Payroll Cycles
+  const payrollCyclesData: PayrollCycle[] = [
+    { id: 'pc-1', tenantId, month: '2026-03-01', status: 'locked', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+    { id: 'pc-2', tenantId, month: '2026-04-01', status: 'open', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+  ];
+
+  // Payroll Records - matching database schema
+  const payrollsData: Payroll[] = [
+    { id: 'pay-1', payrollCycleId: 'pc-1', employeeId: 'emp-1', baseSalary: 75000, allowance: 800, deduction: 1500, tax: 7500, netSalary: 66800, status: 'paid', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+    { id: 'pay-2', payrollCycleId: 'pc-1', employeeId: 'emp-2', baseSalary: 85000, allowance: 1000, deduction: 1700, tax: 8500, netSalary: 75800, status: 'paid', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+  ];
+
+  // KPIs - matching database schema
+  const kpisData: Kpi[] = [
+    { id: 'kpi-1', employeeId: 'emp-1', title: 'Code Quality Score', description: 'Maintain high code quality', targetValue: 95, currentValue: 89, unit: 'points', weight: 30, period: '2026-04-01', totalScore: 89, status: 'active', progress: 89, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+    { id: 'kpi-2', employeeId: 'emp-2', title: 'Campaign ROI', description: 'Marketing campaign return on investment', targetValue: 150, currentValue: 120, unit: 'percent', weight: 25, period: '2026-04-01', totalScore: 80, status: 'active', progress: 80, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+    { id: 'kpi-3', employeeId: 'emp-3', title: 'Employee Satisfaction', description: 'Overall employee satisfaction score', targetValue: 85, currentValue: 78, unit: 'points', weight: 20, period: '2026-04-01', totalScore: 78, status: 'active', progress: 78, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+  ];
+
+  // OKRs - matching database schema
+  const okrsData: Okr[] = [
+    {
+      id: 'okr-1',
+      tenantId,
+      parentId: undefined,
+      level: 'company',
+      title: 'Improve Product Quality',
+      description: 'Enhance product quality to achieve higher customer satisfaction',
+      objective: 'Deliver high-quality products that exceed customer expectations',
+      periodStart: '2026-01-01',
+      periodEnd: '2026-12-31',
+      keyResults: [
+        { id: 'kr-1', okrId: 'okr-1', title: 'Reduce bug reports by 50%', targetValue: 50, currentValue: 35, progress: 70, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+        { id: 'kr-2', okrId: 'okr-1', title: 'Achieve 95% customer satisfaction', targetValue: 95, currentValue: 89, progress: 94, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+      ],
+      ownerId: 'emp-5',
+      assignedTo: ['emp-1', 'emp-2'],
+      progress: 70,
+      status: 'active',
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    },
+    {
+      id: 'okr-2',
+      tenantId,
+      parentId: undefined,
+      level: 'department',
+      title: 'Increase Engineering Team Velocity',
+      description: 'Improve development speed and efficiency',
+      periodStart: '2026-01-01',
+      periodEnd: '2026-06-30',
+      keyResults: [
+        { id: 'kr-3', okrId: 'okr-2', title: 'Reduce sprint cycle time by 20%', targetValue: 20, currentValue: 15, progress: 75, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+      ],
+      ownerId: 'emp-1',
+      progress: 75,
+      status: 'active',
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    },
+  ];
+
+  // Workflows - matching database schema
+  const workflowsData: Workflow[] = [
+    {
+      id: 'wf-1',
+      tenantId,
+      name: 'Leave Approval Process',
+      entityType: 'leave_request',
+      title: 'Leave Approval',
+      description: 'Workflow for approving employee leave requests',
+      triggers: [{ id: 'trigger-1', name: 'Leave Request Submitted', condition: 'status == pending' }],
+      steps: [
+        { id: 'step-1', name: 'Manager Review', type: 'approval', assignee: 'emp-5', dueDate: '2026-04-10', required: true },
+        { id: 'step-2', name: 'HR Confirmation', type: 'approval', assignee: 'emp-3', dueDate: '2026-04-12', required: true }
+      ],
+      status: 'active',
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    },
+    {
+      id: 'wf-2',
+      tenantId,
+      name: 'Onboarding Process',
+      entityType: 'employee',
+      title: 'New Employee Onboarding',
+      description: 'Workflow for onboarding new employees',
+      triggers: [{ id: 'trigger-2', name: 'New Employee Added', condition: 'employmentStatus == active' }],
+      steps: [
+        { id: 'step-1', name: 'IT Setup', type: 'task', assignee: 'emp-3', required: true },
+        { id: 'step-2', name: 'Welcome Session', type: 'task', assignee: 'emp-3', required: true },
+        { id: 'step-3', name: 'Training Assignment', type: 'task', assignee: 'emp-5', required: true }
+      ],
+      status: 'active',
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    }
+  ];
+
+  // Save all data to localStorage
+  localStorage.setItem('departments', JSON.stringify(departmentsData));
+  localStorage.setItem('positions', JSON.stringify(positionsData));
+  localStorage.setItem('shifts', JSON.stringify(shiftsData));
+  localStorage.setItem('employees', JSON.stringify(employeesData));
+  localStorage.setItem('leaveTypes', JSON.stringify(leaveTypesData));
+  localStorage.setItem('attendanceLogs', JSON.stringify(attendanceLogsData));
+  localStorage.setItem('leaveRequests', JSON.stringify(leaveRequestsData));
+  localStorage.setItem('payrollCycles', JSON.stringify(payrollCyclesData));
+  localStorage.setItem('payrolls', JSON.stringify(payrollsData));
+  localStorage.setItem('kpis', JSON.stringify(kpisData));
+  localStorage.setItem('okrs', JSON.stringify(okrsData));
+  localStorage.setItem('workflows', JSON.stringify(workflowsData));
+
+  console.log('Mock data initialized successfully!');
+};
+
+// Call the initializer when the module is loaded
+initializeMockData();

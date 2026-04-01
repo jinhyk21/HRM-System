@@ -1,44 +1,68 @@
 // User types
 export interface User {
   id: string;
-  username: string;
+  tenantId: string;
   email: string;
-  roleId: string;
-  employeeId?: string;
-  isActive: boolean;
+  passwordHash?: string;
+  isSuperAdmin: boolean;
+  lastLogin?: string;
+  status: 'active' | 'inactive' | 'locked';
   createdAt: string;
   updatedAt: string;
 }
 
 export interface Role {
   id: string;
+  tenantId: string;
+  code: string;
   name: string;
-  permissions: string[];
-  description?: string;
+  permissions: Permission[];
 }
 
-// Employee types
+export interface Permission {
+  id: string;
+  code: string;
+  module: string;
+  action: string;
+}
+
+// Employee types - matching database schema
 export interface Employee {
   id: string;
+  tenantId: string;
   userId?: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-  phone: string;
-  dateOfBirth: string;
-  gender: 'male' | 'female' | 'other';
-  address: Address;
-  departmentId: string;
-  position: string;
-  startDate: string;
-  endDate?: string;
-  salary: number;
-  status: 'active' | 'inactive' | 'terminated';
+  employeeCode: string;
+  fullName: string;
+  dob?: string;
+  gender?: string;
+  phone?: string;
+  email?: string;
+  departmentId?: string;
+  positionId?: string;
+  hireDate: string;
+  employmentStatus: 'probation' | 'active' | 'suspended' | 'terminated';
   profilePicture?: string;
-  emergencyContact: EmergencyContact;
+  address?: string;
+  emergencyContact?: EmergencyContact;
   bankDetails?: BankDetails;
+  contracts?: Contract[];
   createdAt: string;
   updatedAt: string;
+}
+
+// Attendance check-in/out type with GPS location
+export interface AttendanceCheckInRecord {
+  id: string;
+  employeeId: string;
+  type: 'check_in' | 'check_out';
+  timestamp: string;
+  date: string;
+  latitude?: number;
+  longitude?: number;
+  distanceKm?: number;
+  notes?: string;
+  isValid: boolean;
+  createdAt: string;
 }
 
 export interface Address {
@@ -63,101 +87,116 @@ export interface BankDetails {
   accountType: string;
 }
 
-// Department types
+// Department types - matching database schema
 export interface Department {
   id: string;
+  tenantId: string;
   name: string;
-  code: string;
-  description?: string;
-  managerId?: string;
   parentId?: string;
   createdAt: string;
   updatedAt: string;
 }
 
-// Position types
+// Position types - matching database schema
 export interface Position {
   id: string;
-  title: string;
-  departmentId: string;
-  description?: string;
+  tenantId: string;
+  name: string;
   level: number;
-  minSalary: number;
-  maxSalary: number;
   createdAt: string;
   updatedAt: string;
 }
 
-// Contract types
+// Contract types - matching database schema
 export interface Contract {
   id: string;
   employeeId: string;
+  contractType: 'fixed_term' | 'indefinite' | 'internship';
   startDate: string;
-  endDate: string;
-  contractType: 'fulltime' | 'parttime' | 'contractor' | 'intern';
-  jobDescription: string;
-  terms: string;
-  signedAt: string;
+  endDate?: string;
+  salaryBase?: number;
   createdAt: string;
   updatedAt: string;
 }
 
-// Attendance types
+// Shift types - matching database schema
+export interface Shift {
+  id: string;
+  tenantId: string;
+  name: string;
+  startTime: string;
+  endTime: string;
+  breakMinutes: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// Employee shift types
+export interface EmployeeShift {
+  employeeId: string;
+  shiftId: string;
+  workDate: string;
+}
+
+// Attendance types - matching database schema
 export interface AttendanceLog {
   id: string;
   employeeId: string;
-  date: string;
-  checkIn: string;
+  checkIn?: string;
   checkOut?: string;
+  date?: string;
   status: 'present' | 'absent' | 'late' | 'half_day' | 'on_leave';
-  hoursWorked: number;
   notes?: string;
   createdAt: string;
   updatedAt: string;
 }
 
-// Leave types
+// Leave types - matching database schema
+export interface LeaveType {
+  id: string;
+  tenantId: string;
+  name: string;
+  isPaid: boolean;
+  maxDays?: number;
+  description?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface LeaveRequest {
   id: string;
   employeeId: string;
   leaveTypeId: string;
   startDate: string;
   endDate: string;
-  reason: string;
-  status: 'pending' | 'approved' | 'rejected' | 'cancelled';
+  totalDays: number;
+  reason?: string;
+  status: 'draft' | 'pending' | 'approved' | 'rejected' | 'cancelled';
   approvedById?: string;
-  approvedAt?: string;
-  rejectedById?: string;
-  rejectedAt?: string;
   createdAt: string;
   updatedAt: string;
 }
 
-export interface LeaveType {
+// Payroll types - matching database schema
+export interface PayrollCycle {
   id: string;
-  name: string;
-  description?: string;
-  maxDaysPerYear: number;
-  isPaid: boolean;
-  carryForward: boolean;
+  tenantId: string;
+  month: string;
+  status: 'open' | 'locked';
   createdAt: string;
   updatedAt: string;
 }
 
-// Payroll types
 export interface Payroll {
   id: string;
+  payrollCycleId: string;
   employeeId: string;
-  periodStart: string;
-  periodEnd: string;
-  basicSalary: number;
-  allowances: Allowance[];
-  deductions: Deduction[];
-  grossPay: number;
-  netPay: number;
-  tax: TaxDetail[];
+  baseSalary: number;
+  allowance: number;
+  deduction: number;
+  tax: number;
+  netSalary: number;
   status: 'draft' | 'processing' | 'paid' | 'cancelled';
-  paidAt?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -167,7 +206,6 @@ export interface Allowance {
   name: string;
   amount: number;
   type: 'fixed' | 'percentage';
-  percentage?: number;
 }
 
 export interface Deduction {
@@ -175,28 +213,40 @@ export interface Deduction {
   name: string;
   amount: number;
   type: 'fixed' | 'percentage';
-  percentage?: number;
 }
 
-export interface TaxDetail {
+// KPI types - matching database schema
+export interface KpiTemplate {
   id: string;
+  tenantId: string;
   name: string;
-  amount: number;
+  items?: KpiTemplateItem[];
+  createdAt: string;
+  updatedAt: string;
 }
 
-// KPI types
+export interface KpiTemplateItem {
+  id: string;
+  templateId: string;
+  name: string;
+  weight: number;
+  targetValue?: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface Kpi {
   id: string;
+  employeeId: string;
+  templateId?: string;
   title: string;
-  description: string;
+  description?: string;
   targetValue: number;
   currentValue: number;
   unit: string;
   weight: number;
-  categoryId: string;
-  assignedTo: string[]; // Employee IDs
-  startDate: string;
-  endDate: string;
+  period: string;
+  totalScore?: number;
   status: 'active' | 'completed' | 'archived';
   progress: number;
   createdAt: string;
@@ -211,17 +261,20 @@ export interface KpiCategory {
   updatedAt: string;
 }
 
-// OKR types
+// OKR types - matching database schema
 export interface Okr {
   id: string;
+  tenantId: string;
+  parentId?: string;
+  level: 'company' | 'department' | 'individual';
   title: string;
   description?: string;
-  objective: string;
-  keyResults: KeyResult[];
-  ownerId: string; // Employee ID
-  assignedTo: string[]; // Employee IDs
-  startDate: string;
-  endDate: string;
+  objective?: string;
+  periodStart?: string;
+  periodEnd?: string;
+  keyResults?: KeyResult[];
+  ownerId?: string;
+  assignedTo?: string[];
   progress: number;
   status: 'active' | 'completed' | 'archived';
   createdAt: string;
@@ -230,24 +283,35 @@ export interface Okr {
 
 export interface KeyResult {
   id: string;
+  okrId: string;
   title: string;
-  description?: string;
-  targetValue: number;
-  currentValue: number;
-  unit: string;
-  weight: number;
+  targetValue?: number;
+  currentValue?: number;
   progress: number;
+  createdAt: string;
+  updatedAt: string;
 }
 
-// Workflow types
+// Workflow types - matching database schema
 export interface Workflow {
   id: string;
+  tenantId: string;
   name: string;
+  entityType: string;
+  title?: string;
   description?: string;
-  triggerEntity: string; // Entity that triggers the workflow
-  triggerEvent: string; // Event that triggers the workflow
-  steps: WorkflowStep[];
-  isActive: boolean;
+  steps?: WorkflowStep[];
+  triggers?: WorkflowTrigger[];
+  status: 'active' | 'draft' | 'archived';
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface WorkflowInstance {
+  id: string;
+  workflowId: string;
+  entityId: string;
+  status: 'pending' | 'approved' | 'rejected' | 'cancelled';
   createdAt: string;
   updatedAt: string;
 }
@@ -255,27 +319,62 @@ export interface Workflow {
 export interface WorkflowStep {
   id: string;
   name: string;
-  description?: string;
-  action: string; // Action to perform in this step
-  assignee: string; // Who is responsible for this step
-  condition?: string; // Condition to move to this step
-  inputs: string[]; // Required inputs for this step
-  outputs: string[]; // Expected outputs from this step
+  type: 'approval' | 'notification' | 'task' | 'decision';
+  assignee?: string;
   dueDate?: string;
-  status: 'pending' | 'in_progress' | 'completed' | 'skipped';
-  completedAt?: string;
+  required: boolean;
 }
 
-// Tenant types
-export interface Tenant {
+export interface WorkflowTrigger {
   id: string;
   name: string;
-  subdomain: string;
-  logo?: string;
-  contactEmail: string;
-  contactPhone?: string;
-  address: Address;
-  isActive: boolean;
+  condition?: string;
+}
+
+// Tenant types - matching database schema
+export interface Tenant {
+  id: string;
+  code: string;
+  name: string;
+  domain?: string;
+  subscriptionPlanId?: string;
+  subscriptionStatus: 'trial' | 'active' | 'expired' | 'cancelled';
+  expiredAt?: string;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface SubscriptionPlan {
+  id: string;
+  name: string;
+  maxUsers: number;
+  maxStorageMb: number;
+  price: number;
+  billingCycle: string;
+  createdAt: string;
+}
+
+// Media types - matching database schema
+export interface MediaFile {
+  id: string;
+  tenantId: string;
+  fileName: string;
+  mimeType: string;
+  fileSize: number;
+  storagePath: string;
+  checksum?: string;
+  createdAt: string;
+}
+
+// Audit log type - matching database schema
+export interface AuditLog {
+  id: string;
+  tenantId: string;
+  userId?: string;
+  action: string;
+  entityType: string;
+  entityId: string;
+  oldData?: Record<string, any>;
+  newData?: Record<string, any>;
+  createdAt: string;
 }

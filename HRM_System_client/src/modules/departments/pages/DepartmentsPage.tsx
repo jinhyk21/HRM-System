@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { departmentApi } from '../../../services/apiClient';
-import { Department } from '../../../types';
+import { departmentApi, employeeApi } from '../../../services/apiClient';
+import type { Department } from '../../../types';
 
 const DepartmentsPage = () => {
   const [departments, setDepartments] = useState<Department[]>([]);
@@ -23,10 +23,22 @@ const DepartmentsPage = () => {
     fetchDepartments();
   }, []);
 
+  const handleDelete = async (id: string) => {
+    if (window.confirm('Are you sure you want to delete this department?')) {
+      try {
+        await departmentApi.delete(id);
+        // Refresh the list
+        const updatedDepartments = await departmentApi.getAll();
+        setDepartments(updatedDepartments);
+      } catch (error) {
+        console.error('Error deleting department:', error);
+      }
+    }
+  };
+
   const filteredDepartments = departments.filter(dept =>
     dept.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    dept.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    (dept.description && dept.description.toLowerCase().includes(searchTerm.toLowerCase()))
+    (dept.id && dept.id.toLowerCase().includes(searchTerm.toLowerCase()))
   );
 
   if (loading) {
@@ -62,19 +74,10 @@ const DepartmentsPage = () => {
 
         <div className="bg-white shadow overflow-hidden sm:rounded-lg">
           <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+            <thead className="bg-gradient-to-r from-blue-500 to-blue-600 text-white">
               <tr>
-                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th scope="col" className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">
                   Name
-                </th>
-                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Code
-                </th>
-                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Manager
-                </th>
-                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Description
                 </th>
                 <th scope="col" className="relative px-6 py-3">
                   <span className="sr-only">Actions</span>
@@ -83,23 +86,25 @@ const DepartmentsPage = () => {
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
               {filteredDepartments.map((department) => (
-                <tr key={department.id}>
+                <tr key={department.id} className="hover:bg-blue-50 transition-all duration-200">
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div className="text-sm font-medium text-gray-900">{department.name}</div>
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    {department.code}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    {department.managerId ? department.managerId : 'Unassigned'}
-                  </td>
-                  <td className="px-6 py-4 text-sm text-gray-500 max-w-xs truncate">
-                    {department.description || '-'}
-                  </td>
                   <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                    <Link to={`/departments/${department.id}`} className="text-blue-600 hover:text-blue-900">
-                      View
-                    </Link>
+                    <div className="flex justify-end space-x-3">
+                      <Link 
+                        to={`/departments/${department.id}`} 
+                        className="text-blue-600 hover:text-blue-900"
+                      >
+                        View
+                      </Link>
+                      <button 
+                        onClick={() => handleDelete(department.id)}
+                        className="text-red-600 hover:text-red-900"
+                      >
+                        Delete
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
