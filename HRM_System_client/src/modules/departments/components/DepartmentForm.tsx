@@ -2,6 +2,7 @@ import { useForm, Controller } from 'react-hook-form';
 import { useEffect } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import type { Department } from '../../../types';
 import type { DepartmentFormData } from '../types';
 
 // Define validation schema
@@ -14,7 +15,7 @@ const departmentSchema = z.object({
 });
 
 interface DepartmentFormProps {
-  department?: DepartmentFormData;
+  department?: Department;
   onSubmit: (data: DepartmentFormData) => void;
   onCancel: () => void;
 }
@@ -41,9 +42,9 @@ const DepartmentForm = ({ department, onSubmit, onCancel }: DepartmentFormProps)
     if (department) {
       reset({
         name: department.name,
-        code: department.code,
-        description: department.description || '',
-        managerId: department.managerId || '',
+        code: '',
+        description: '',
+        managerId: '',
         parentId: department.parentId || ''
       });
     }

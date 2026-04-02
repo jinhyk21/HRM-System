@@ -31,7 +31,7 @@ const AttendancePage = () => {
 
   const getEmployeeName = (employeeId: string) => {
     const emp = employees.find(e => e.id === employeeId);
-    return emp ? `${emp.firstName} ${emp.lastName}` : 'Unknown';
+    return emp ? emp.fullName : 'Unknown';
   };
 
   const handleDelete = async (id: string) => {
@@ -48,7 +48,7 @@ const AttendancePage = () => {
   };
 
   const filteredLogs = attendanceLogs.filter(log => {
-    const dateMatch = !dateFilter || log.date.startsWith(dateFilter);
+    const dateMatch = !dateFilter || (log.date && log.date.startsWith(dateFilter));
     const employeeMatch = !employeeFilter || log.employeeId === employeeFilter;
     return dateMatch && employeeMatch;
   });
@@ -143,7 +143,7 @@ const AttendancePage = () => {
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {new Date(log.date).toLocaleDateString()}
+                      {log.date ? new Date(log.date).toLocaleDateString() : 'N/A'}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       {log.checkIn ? new Date(log.checkIn).toLocaleTimeString() : 'N/A'}
@@ -152,7 +152,7 @@ const AttendancePage = () => {
                       {log.checkOut ? new Date(log.checkOut).toLocaleTimeString() : 'N/A'}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {log.hoursWorked.toFixed(2)} hrs
+                      {(log as any).hoursWorked ? (log as any).hoursWorked.toFixed(2) + ' hrs' : 'N/A'}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full 

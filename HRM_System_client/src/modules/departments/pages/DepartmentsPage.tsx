@@ -88,7 +88,9 @@ const DepartmentsPage = () => {
               {filteredDepartments.map((department) => (
                 <tr key={department.id} className="hover:bg-blue-50 transition-all duration-200">
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="text-sm font-medium text-gray-900">{department.name}</div>
+                    <Link to={`/departments/${department.id}`} className="text-sm font-medium text-blue-600 hover:text-blue-900">
+                      {department.name}
+                    </Link>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                     <div className="flex justify-end space-x-3">

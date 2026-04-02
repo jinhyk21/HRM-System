@@ -1,5 +1,6 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import ProtectedRoute from '../../components/common/ProtectedRoute';
+import AuthGuard from '../../components/common/AuthGuard';
 import AppLayout from '../../components/layout/AppLayout';
 import LoginPage from '../../modules/auth/pages/LoginPage';
 import DashboardPage from '../../modules/dashboard/DashboardPage';
@@ -20,6 +21,7 @@ import DepartmentEditPage from '../../modules/departments/pages/DepartmentEditPa
 import AttendancePage from '../../modules/attendance/pages/AttendancePage';
 import AttendanceNewPage from '../../modules/attendance/pages/AttendanceNewPage';
 import AttendanceEditPage from '../../modules/attendance/pages/AttendanceEditPage';
+import AttendanceCheckInPage from '../../modules/attendance/pages/AttendanceCheckInPage';
 
 // Leave modules
 import LeavePage from '../../modules/leave/pages/LeavePage';
@@ -52,9 +54,17 @@ const AppProviders = () => {
       {/* Public Routes */}
       <Route path="/login" element={<LoginPage />} />
       
-      {/* Protected Routes */}
+      {/* Home Route - Shows Landing Page for unauthenticated, redirects to dashboard for authenticated */}
       <Route 
         path="/" 
+        element={
+          <AuthGuard>
+            <DashboardPage />
+          </AuthGuard>
+        } 
+      />
+      <Route 
+        path="/dashboard" 
         element={
           <ProtectedRoute>
             <AppLayout>
@@ -63,6 +73,8 @@ const AppProviders = () => {
           </ProtectedRoute>
         } 
       />
+      
+      {/* Protected Routes */}
       <Route 
         path="/employees" 
         element={
@@ -145,6 +157,16 @@ const AppProviders = () => {
       />
       <Route 
         path="/attendance" 
+        element={
+          <ProtectedRoute>
+            <AppLayout>
+              <AttendanceCheckInPage />
+            </AppLayout>
+          </ProtectedRoute>
+        } 
+      />
+      <Route 
+        path="/attendance/list" 
         element={
           <ProtectedRoute>
             <AppLayout>
